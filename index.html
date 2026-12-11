@@ -69,15 +69,12 @@ details p{margin:14px 0 0;font-size:17px;line-height:1.6;color:var(--soft);max-w
 #herowrap{position:relative;display:inline-block;max-width:100%}
 #herowrap .ph{position:absolute;top:-6%;bottom:-6%;left:0;width:4px;border-radius:2px;background:var(--accent);opacity:0;pointer-events:none;z-index:2}
 #herowrap .ph::before{content:"";position:absolute;top:-14px;left:-9px;border:11px solid transparent;border-top:14px solid var(--accent)}
-#herowrap p>span{cursor:default;will-change:transform}
 .sweep{animation:sweep 1.5s cubic-bezier(.65,0,.35,1) both}
 .ph.go{animation:ph 1.5s cubic-bezier(.65,0,.35,1) both}
 @keyframes sweep{from{clip-path:inset(-12% 100% -12% -2%)}to{clip-path:inset(-12% -6% -12% -2%)}}
 @keyframes ph{0%{left:0;opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
-.cut{animation:cut .34s steps(1) both}
-@keyframes cut{0%{transform:translateX(-7px) skewX(-8deg);text-shadow:5px 0 var(--accent2),-5px 0 var(--accent)}25%{transform:translateX(6px);text-shadow:-4px 0 var(--accent2),4px 0 var(--accent);clip-path:inset(0 0 45% 0)}50%{transform:translateX(-3px);text-shadow:2px 0 var(--accent2),-2px 0 var(--accent);clip-path:none}75%{transform:translateX(2px);text-shadow:none}100%{transform:none;text-shadow:none}}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
-@media (prefers-reduced-motion:reduce){.spin,.track,.rise,.sweep,.cut{animation:none}}
+@media (prefers-reduced-motion:reduce){.spin,.track,.rise,.sweep{animation:none}}
 @media (max-width:720px){.badge{display:none}}
 </style>
 </head>
@@ -218,14 +215,11 @@ function upd(){tick=false;var r=el.getBoundingClientRect(),vh=innerHeight;var p=
 addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});addEventListener('resize',upd);upd()})();
 </script>
 <script>
-/* Hero "edit": a playhead scrubs the headline in on load; lines jump-cut on hover/tap and every few seconds */
+/* Hero "edit": a playhead scrubs the headline in on load; */
 (function(){var w=document.getElementById('herowrap');if(!w)return;var p=w.querySelector('p'),ph=w.querySelector('.ph');
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){ph.remove();return}
 p.classList.add('sweep');ph.classList.add('go');
-var ls=[].slice.call(p.children);
-function cut(l){l.classList.remove('cut');void l.offsetWidth;l.classList.add('cut')}
-ls.forEach(function(l){l.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')cut(l)});l.addEventListener('click',function(){cut(l)})});
-var i=0;setTimeout(function(){setInterval(function(){if(document.hidden)return;var r=w.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;cut(ls[i++%ls.length])},2600)},1900)})();
+})();
 </script>
 </body>
 </html>
