@@ -64,11 +64,19 @@ details{border-top:2px solid var(--ink);padding:22px 0}details:last-of-type{bord
 summary{cursor:pointer;list-style:none;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(20px,2.4vw,28px);letter-spacing:-0.02em;display:flex;justify-content:space-between;gap:20px}
 summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--accent)}details[open] summary::after{content:"–"}
 details p{margin:14px 0 0;font-size:17px;line-height:1.6;color:var(--soft);max-width:760px}
-.pill{background:var(--accent);color:#fff;padding:0 .14em;border-radius:.18em;display:inline-block;transform:rotate(-2deg)}
+.pill{position:relative;background:var(--accent);color:#fff;padding:0 .14em;border-radius:.18em;display:inline-block;transform:rotate(-2deg);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pill .clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.pill .clip i{position:absolute;top:0;bottom:0;left:0;width:2px;background:#fff;opacity:.85;box-shadow:0 0 10px rgba(255,255,255,.7);animation:play 2.8s linear infinite}
+@keyframes play{from{left:4%}to{left:96%}}
+.pill .trim{position:absolute;top:-.06em;bottom:-.06em;width:.11em;background:#FFD23F;border-radius:.05em;opacity:0;transform:scaleY(.4);transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .15s}
+.pill .trim.l{left:-.07em}.pill .trim.r{right:-.07em}
+.pill .trim::after{content:"";position:absolute;top:50%;left:50%;width:2px;height:.32em;margin:-.16em 0 0 -1px;background:rgba(29,27,22,.55);border-radius:1px}
+.pill .tc{position:absolute;left:50%;bottom:100%;margin-bottom:.12em;transform:translate(-50%,6px);font:600 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;color:#fff;background:var(--ink);padding:5px 8px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .2s,transform .25s}
+.pill.sel .trim{opacity:1;transform:none}.pill.sel .tc{opacity:1;transform:translate(-50%,0)}
 #herowrap{position:relative;max-width:100%;touch-action:pan-y}
 #herowrap .ch,#herowrap .pill{transform-origin:50% 100%;will-change:transform}#herowrap .ch{display:inline-block}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
-@media (prefers-reduced-motion:reduce){.rise{animation:none}}
+@media (prefers-reduced-motion:reduce){.rise,.pill .clip i{animation:none}}
 @media (max-width:720px){.badge{display:none}}
 </style>
 </head>
@@ -250,6 +258,19 @@ function frame(now){
   }
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* "edit" box = a clip on a timeline: looping playhead; hover/tap selects it (trim handles + running timecode) */
+(function(){var pl=document.querySelector('#herowrap .pill');if(!pl)return;
+pl.insertAdjacentHTML('beforeend','<span class="clip" aria-hidden="true"><i></i></span><span class="trim l" aria-hidden="true"></span><span class="trim r" aria-hidden="true"></span><span class="tc" aria-hidden="true">00:00:00:00</span>');
+var tc=pl.querySelector('.tc'),t0=0,raf=0,hide=0;
+function pad(n){return(n<10?'0':'')+n}
+function tick(now){if(!t0)t0=now;var f=Math.floor((now-t0)/40),fr=f%25,sec=Math.floor(f/25);tc.textContent='00:00:'+pad(sec%60)+':'+pad(fr);raf=requestAnimationFrame(tick)}
+function on(){clearTimeout(hide);if(!pl.classList.contains('sel')){pl.classList.add('sel');t0=0;raf=requestAnimationFrame(tick)}}
+function off(){pl.classList.remove('sel');cancelAnimationFrame(raf)}
+pl.addEventListener('mouseenter',on);pl.addEventListener('mouseleave',off);
+pl.addEventListener('click',function(){on();hide=setTimeout(off,2600)});
 })();
 </script>
 </body>
